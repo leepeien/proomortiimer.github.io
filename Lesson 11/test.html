@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Browser Test</title>
+</head>
+<body>
+  <h1>Pomodoro Browser Test</h1>
+  <p id="result" role="status">Running…</p>
+
+  <script>
+    const STORAGE_KEY = "pomodoroTimerState";
+    const result = document.querySelector("#result");
+
+    async function runTest() {
+      const savedState = localStorage.getItem(STORAGE_KEY);
+      const frame = document.createElement("iframe");
+      let restoreClock;
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        frame.src = "index.html";
+        document.body.append(frame);
+
+        await new Promise((resolve, reject) => {
+          frame.addEventListener("load", resolve, { once: true });
+          frame.addEventListener("error", () => reject(new Error("Could not open the app.")), { once: true });
+        });
+
+        const app = frame.contentWindow;
+        const focusButton = app.document.querySelector("#focus-mode");
+        const breakButton = app.document.querySelector("#short-break-mode");
+
+        assert(focusButton.getAttribute("aria-pressed") === "true", "App should open in work/focus mode.");
+
+        app.document.querySelector("#start-button").click();
+        const currentTime = app.Date.now.bind(app.Date);
+        restoreClock = () => {
+          app.Date.now = currentTime;
+        };
+        app.Date.now = () => currentTime() + 30 * 60 * 1000;
+        app.document.dispatchEvent(new app.Event("visibilitychange"));
+
+        assert(
+          focusButton.getAttribute("aria-pressed") === "false"
+            && breakButton.getAttribute("aria-pressed") === "true",
+          "Completed work/focus timer should switch to break.",
+        );
+        result.dataset.result = "pass";
+        result.textContent = "PASS: Work/Focus switched to Break/Short Break.";
+      } catch (error) {
+        result.dataset.result = "fail";
+        result.textContent = `FAIL: ${error.message}`;
+      } finally {
+        if (restoreClock) {
+          restoreClock();
+        }
+        frame.remove();
+        if (savedState === null) {
+          localStorage.removeItem(STORAGE_KEY);
+        } else {
+          localStorage.setItem(STORAGE_KEY, savedState);
+        }
+      }
+    }
+
+    function assert(condition, message) {
+      if (!condition) {
+        throw new Error(message);
+      }
+    }
+
+    runTest();
+  </script>
+</body>
+</html>

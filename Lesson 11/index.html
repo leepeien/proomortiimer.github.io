@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="timer-app">
+    <h1>Pomodoro by &lt;Lee Pei En&gt;</h1>
+
+    <div class="mode-controls" aria-label="Timer mode">
+      <button type="button" id="focus-mode" class="mode-button active" aria-pressed="true">Focus</button>
+      <button type="button" id="short-break-mode" class="mode-button" aria-pressed="false">Short Break</button>
+      <button type="button" id="long-break-mode" class="mode-button" aria-pressed="false">Long Break</button>
+    </div>
+
+    <div class="timer-ring" role="progressbar" aria-label="Pomodoro progress" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="1500" aria-live="polite">
+      <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="progress-ring-track" cx="60" cy="60" r="54"></circle>
+        <circle class="progress-ring-progress" cx="60" cy="60" r="54"></circle>
+      </svg>
+      <span id="timer-label" class="timer-label">25:00</span>
+    </div>
+
+    <div class="timer-controls">
+      <button type="button" id="start-button" class="control-button">Start</button>
+      <button type="button" id="reset-button" class="control-button">Reset</button>
+    </div>
+
+    <p id="session-count" class="session-count">Completed sessions: 0</p>
+  </main>
+</body>
+</html>
